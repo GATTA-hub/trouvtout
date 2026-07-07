@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container text-center mt-5">
+
+<h3>Merci pour votre avis 🙏</h3>
+
+<p>Votre réponse a été enregistrée.</p>
+
+<a href="/" class="btn btn-primary mt-3">
+Retour au site
+</a>
+
+</div>
+<style>/* ===== SUPPRESSION ESPACES LATÉRAUX TÉLÉPHONE ===== */
+@media (max-width: 768px) {
+    /* Container sans marges latérales */
+    .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Dashboard pleine largeur */
+    .dashboard-container {
+        padding: 0 8px;
+        margin: 0;
+    }
+    
+    .dashboard-main {
+        padding: 0 4px;
+    }
+    
+    /* Grille produits pleine largeur */
+    .products-grid {
+        padding: 0 4px;
+        margin: 0;
+    }
+    
+    /* Barre recherche pleine largeur */
+    .search-bar {
+        margin: 0;
+        padding: 0 8px;
+        max-width: none !important;
+    }
+    
+    /* Pagination centrée */
+    .pagination {
+        padding: 0 8px;
+    }
+}
+
+/* Très petits téléphones */
+@media (max-width: 480px) {
+    .container, .dashboard-container, .products-grid {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+    
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}</style>
+{% endblock %}

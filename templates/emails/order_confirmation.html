@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmation de votre commande</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f7f7f7; margin: 0; padding: 0; }
+        .email-container { max-width: 600px; margin: 30px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .header { background-color: #0d6efd; color: #ffffff; padding: 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 20px; color: #333333; }
+        .content h2 { font-size: 20px; margin-bottom: 10px; }
+        .order-summary { border-collapse: collapse; width: 100%; margin-top: 15px; }
+        .order-summary th, .order-summary td { padding: 10px; border: 1px solid #dddddd; text-align: left; }
+        .order-summary th { background-color: #f1f1f1; }
+        .total { text-align: right; font-size: 18px; margin-top: 15px; }
+        .footer { background-color: #f1f1f1; color: #555555; text-align: center; padding: 15px; font-size: 12px; }
+        a.button { display: inline-block; background-color: #0d6efd; color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 5px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>Merci pour votre commande, {{ full_name }} !</h1>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+            <h2>Résumé de votre commande</h2>
+            <table class="order-summary">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Sous-total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order_items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.subtotal }} FCFA</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <p class="total"><strong>Total : {{ total }} FCFA</strong></p>
+
+            <p>Votre commande est en cours de traitement. Vous recevrez un email dès qu’elle sera expédiée.</p>
+
+            <a href="{{ shop_url }}" class="button">Retour à la boutique</a>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            &copy; {{ now.year }} Votre quincaillerie TrouveTout. Dénho Tous droits réservés.<br>
+            Contact : support@votreboutique.com
+        </div>
+    </div>
+</body>
+</html>

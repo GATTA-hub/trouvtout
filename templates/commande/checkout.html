@@ -1,0 +1,305 @@
+{% extends "base.html" %} 
+{% load widget_tweaks %}
+{% load static %}
+
+{% block content %}
+<br>
+<!-- Bouton retour aligné à gauche -->
+<div class="d-flex justify-content-start mb-3">
+    <a href="{% url 'panier:cart_detail' %}" class="btn btn-success">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 1-.5.5H2.707l4.147 4.146a.5.5 0 0 1-.708.708l-5-5a.5.5 0 0 1 0-.708l5-5a.5.5 0 1 1 .708.708L2.707 7.5H14.5A.5.5 0 0 1 15 8z"/>
+        </svg>
+    </a>
+</div>
+
+<div class="container my-2 p-0">
+
+    <!-- MESSAGES DE CONFIRMATION / ERREUR -->
+    {% if messages %}
+      <div class="mb-4">
+        {% for message in messages %}
+          <div class="alert 
+                      {% if message.tags == 'success' %}alert-success
+                      {% elif message.tags == 'warning' %}alert-warning
+                      {% elif message.tags == 'error' %}alert-danger
+                      {% else %}alert-info{% endif %} 
+                      alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- FORMULAIRE CHECKOUT -->
+    <form method="POST" class="p-2 shadow rounded-4 mx-auto checkout-card">
+        {% csrf_token %}
+
+        <h2 class="mb-4 text-center fw-bold">
+            <i class="bi bi-cart-check me-2 text-warning"></i>
+            Finalisez votre commande
+        </h2>
+
+        <!-- NOM -->
+        <div class="form-floating mb-3 position-relative">
+            {{ form.full_name|add_class:"form-control" }}
+            <label for="{{ form.full_name.id_for_label }}" style="left: 30px;">Nom complet</label>
+            <i class="bi bi-person position-absolute icon-input"></i>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="form-floating mb-3 position-relative">
+            {{ form.email|add_class:"form-control" }}
+            <label for="{{ form.email.id_for_label }}" style="left: 30px;">Email (facultatif)</label>
+            <i class="bi bi-envelope position-absolute icon-input"></i>
+        </div>
+
+        <!-- TELEPHONE -->
+        <div class="form-floating mb-3 position-relative">
+            {{ form.phone|add_class:"form-control" }}
+            <label for="{{ form.phone.id_for_label }}" style="left: 30px;">Téléphone (WhatsApp)</label>
+            <i class="bi bi-whatsapp position-absolute icon-input text-success"></i>
+        </div>
+
+        <!-- AUTRE NUMERO -->
+        <div class="form-floating mb-3 position-relative">
+            {{ form.autre_numero|add_class:"form-control" }}
+            <label for="{{ form.autre_numero.id_for_label }}" style="left: 30px;">Autre numéro (facultatif)</label>
+            <i class="bi bi-telephone position-absolute icon-input"></i>
+        </div>
+
+        <!-- QUARTIER -->
+        <div class="form-floating mb-3 position-relative">
+            {{ form.district|add_class:"form-control" }}
+            <label for="{{ form.district.id_for_label }}" style="left: 30px;">Quartier et point précis</label>
+            <i class="bi bi-geo-alt position-absolute icon-input text-danger"></i>
+        </div>
+
+        <!-- VILLE / COMMUNE -->
+        <div class="form-floating mb-3 position-relative">
+            {{ form.city|add_class:"form-control" }}
+            <label for="{{ form.city.id_for_label }}" style="left: 30px;">Ville / Commune</label>
+            <i class="bi bi-buildings position-absolute icon-input text-primary"></i>
+        </div>
+
+        <!-- TYPE DE PAIEMENT -->
+        <div class="mb-4">
+            <label class="form-label fw-bold"><i class="bi bi-credit-card-2-front me-2 text-primary"></i>Type de paiement</label>
+            <div class="row g-3 mt-2">
+                {% for radio in form.payment_type %}
+                <div class="col-md-6">
+                    <div class="payment-card p-3 rounded-3 shadow-sm">
+                        {{ radio.tag }}
+                        <label for="{{ radio.id_for_label }}" class="ms-2 fw-semibold">{{ radio.choice_label }}</label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- MÉTHODE DE PAIEMENT SI PAIEMENT IMMÉDIAT -->
+        <div class="mb-4" id="payment-method-section" style="display:none;">
+            <!-- <label class="form-label fw-bold"> 
+                <i class="bi bi-wallet2 me-2 text-success"></i>
+                <span style="color: #cb0909;">Pas encore disponible, choisissez option payer à la livraison</span>
+            </label>-->
+            <div class="row g-3 mt-2">
+                {% for radio in form.payment_method %}
+                <!-- <div class="col-md-6">
+                    <div class="payment-card p-3 rounded-3 shadow-sm">
+                        {{ radio.tag }}
+                        <label for="{{ radio.id_for_label }}" class="ms-2 fw-semibold">{{ radio.choice_label }}</label>
+                    </div>
+                </div> -->
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- BOUTON -->
+        <div class="text-center">
+            <button type="submit" class="btn btn-success btn-lg rounded-3 shadow px-4">
+                <i class="bi bi-check-circle me-2"></i>
+                Passer la commande
+                <a href="{ url 'commande/checkout-success.html' }">
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- STYLE -->
+<style>
+
+/* Fond global supprimé */
+body {
+    background-color: transparent !important;
+    border: none;
+}
+
+.container {
+    background-color: transparent !important;
+    padding: 0 !important;
+    border: none;
+    
+}
+
+/* FORMULAIRE */
+.checkout-card {
+    max-width: 700px;
+    border: none;
+    background-color: #fff;
+}
+
+/* ICÔNES */
+.icon-input {
+    position: absolute;
+    top: 50%;
+    left: 15px; 
+    transform: translateY(-50%);
+    font-size: 18px;
+    z-index: 2;
+}
+
+/* INPUTS */
+.form-floating.position-relative input.form-control {
+    height: 55px;
+    border-radius: 12px;
+    padding-left: 60px; 
+}
+
+/* BORDURE ORANGE DÉGRADÉ AU CLICK */
+.form-control:focus {
+    border: 1px solid transparent;
+    background-image: linear-gradient(white, white), 
+                      linear-gradient(45deg, #ff7a00, #ffb347);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0 0 1px rgba(255,140,0,0.4);
+}
+
+/* SELECT COMMUNE */
+.form-select:focus{
+    border: 1px solid transparent;
+    background-image: linear-gradient(white, white), 
+                      linear-gradient(45deg,#ff7a00,#ffb347);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0 0 1px rgba(255,140,0,0.4);
+}
+
+/* CARTES DE PAIEMENT */
+.payment-card {
+    border: 1px solid #eee;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+}
+
+/* HOVER */
+.payment-card:hover {
+    transform: scale(1.03);
+}
+
+/* RADIO */
+.payment-card input[type="radio"] {
+    transform: scale(1.3);
+}
+
+/* TEXTE */
+.payment-card label {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* ORANGE DÉGRADÉ QUAND SÉLECTIONNÉ */
+.payment-card input[type="radio"]:checked + label {
+    font-weight: bold;
+}
+
+.payment-card:has(input[type="radio"]:checked){
+    border: 1px solid transparent;
+    background-image: linear-gradient(white,white),
+                      linear-gradient(45deg,#ff7a00,#ffb347);
+    background-origin: border-box;
+    background-clip: padding-box,border-box;
+    box-shadow:0 0 1px rgba(255, 140, 0, 0.26);
+}
+/* ===== SUPPRESSION ESPACES LATÉRAUX TÉLÉPHONE ===== */
+@media (max-width: 768px) {
+    /* Container sans marges latérales */
+    .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Dashboard pleine largeur */
+    .dashboard-container {
+        padding: 0 8px;
+        margin: 0;
+    }
+    
+    .dashboard-main {
+        padding: 0 4px;
+    }
+    
+    /* Grille produits pleine largeur */
+    .products-grid {
+        padding: 0 4px;
+        margin: 0;
+    }
+    
+    /* Barre recherche pleine largeur */
+    .search-bar {
+        margin: 0;
+        padding: 0 8px;
+        max-width: none !important;
+    }
+    
+    /* Pagination centrée */
+    .pagination {
+        padding: 0 8px;
+    }
+}
+
+/* Très petits téléphones */
+@media (max-width: 480px) {
+    .container, .dashboard-container, .products-grid {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+    
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}
+</style>
+
+<!-- SCRIPT TOGGLE MÉTHODE DE PAIEMENT -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    const paymentTypeRadios = document.querySelectorAll('input[name="payment_type"]');
+    const paymentMethodSection = document.getElementById("payment-method-section");
+
+    function togglePaymentMethod() {
+        const selected = document.querySelector('input[name="payment_type"]:checked').value;
+        paymentMethodSection.style.display = (selected === 'paiement_immediat') ? 'block' : 'none';
+    }
+
+    paymentTypeRadios.forEach(radio => {
+        radio.addEventListener('change', togglePaymentMethod);
+    });
+
+    togglePaymentMethod();
+});
+</script>
+
+{% endblock %}

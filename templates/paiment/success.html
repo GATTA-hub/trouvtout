@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h3 class="text-success">✅ Paiement réussi</h3>
+
+<p>Merci pour votre achat.</p>
+<p>Moyen : {{ payment.get_method_display }}</p>
+<p>Transaction : {{ payment.transaction_id }}</p>
+
+<a href="{% url 'shop:invoice_pdf' payment.order.id %}" class="btn btn-primary mt-2">
+    Télécharger la facture PDF
+</a>
+{% endblock %}

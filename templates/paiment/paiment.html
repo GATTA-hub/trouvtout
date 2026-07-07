@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Paiement</h2>
+    <p>Montant total : {{ order.total_price }} FCFA</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="payment_method" class="form-label">Méthode de paiement</label>
+            <select class="form-select" id="payment_method" name="payment_method" required>
+                <option value="mobile_money">Mobile Money</option>
+                <option value="carte_bancaire">Carte Bancaire</option>
+                <option value="cash">Cash à la livraison</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Payer</button>
+    </form>
+</div>
+{% endblock %}

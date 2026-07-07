@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Choisir un moyen de paiement</h2>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" class="mt-4">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="method">Moyen de paiement :</label>
+            <select name="method" id="method" class="form-control" required onchange="togglePhoneField()">
+                <option value="">-- Sélectionnez --</option>
+                <option value="orange">Orange Money</option>
+                <option value="mtn">MTN MoMo</option>
+                <option value="moov">Moov</option>
+                <option value="wave">Wave</option>
+                <option value="cod">Paiement à la livraison</option>
+            </select>
+        </div>
+
+        <div class="form-group mt-3" id="phone-field" style="display:none;">
+            <label for="phone">Numéro de téléphone :</label>
+            <input type="text" name="phone" id="phone" class="form-control" placeholder="Entrez votre numéro" maxlength="10">
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Payer {{ order.total_price }} FCFA</button>
+    </form>
+</div>
+
+<script>
+function togglePhoneField() {
+    const method = document.getElementById('method').value;
+    const phoneField = document.getElementById('phone-field');
+
+    if (method === 'orange' || method === 'mtn' || method === 'moov' || method === 'wave') {
+        phoneField.style.display = 'block';
+    } else {
+        phoneField.style.display = 'none';
+        document.getElementById('phone').value = '';
+    }
+}
+
+// Afficher le champ si une option était déjà sélectionnée (ex: après erreur)
+window.onload = function() {
+    togglePhoneField();
+};
+</script>
+{% endblock %}

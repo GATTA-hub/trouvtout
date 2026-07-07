@@ -1,0 +1,1276 @@
+{% extends "base.html" %} 
+{% load humanize %}
+{% load static %}
+
+{% block content %}
+<div class="page-mobile-space">
+
+<div class="dashboard-container d-flex mt-3">
+
+    <!-- ================= SIDEBAR DESKTOP ================= -->
+    <aside class="dashboard-sidebar d-none d-md-block shadow-sm">
+        <h5 class="sidebar-title">Catégories</h5>
+        <a href="{% url 'product:product_list' %}" class="{% if not selected_category %}active{% endif %}">Tous les produits</a>
+        {% for category in categories %}
+        <a href="{% url 'product:product_by_category' category.slug %}" class="{% if selected_category == category %}active{% endif %}">{{ category.name }}</a>
+        {% endfor %}
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="dashboard-main flex-fill">
+
+        <!-- ===== BOUTON MOBILE ===== -->
+    <div class="d-block d-md-none mb-2 mobile-category-wrapper">            
+        <button class="mobile-category-btn" id="mobileCategoryBtn"><i class="fas fa-bars"></i> Catégories</button>
+            <div id="mobileCategories" class="mobile-categories mt-1">
+                <div class="mobile-close-btn" id="mobileCloseBtn">✕ Fermer</div>
+                <a href="{% url 'product:product_list' %}" class="{% if not selected_category %}active{% endif %}">Tous les produits</a>
+                {% for category in categories %}
+                <a href="{% url 'product:product_by_category' category.slug %}" class="{% if selected_category == category %}active{% endif %}">{{ category.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ===== HEADER ===== -->
+        <div class="page-header mb-3 text-center">
+            <h1 class="header-title"></h1>
+        </div>
+
+    <!-- ===== BANNIERE AVEC PRODUITS ===== -->
+<div class="container banniere">
+
+    <div id="carouselExampleAutoplaying" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-pause="false" data-bs-touch="true">
+        <div class="carousel-inner">
+
+            {% for category_products in banner_products %}
+
+            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+
+                {% if forloop.counter == 1 %}
+                    <img src="{% static 'images/electricite.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 2 %}
+                    <img src="{% static 'images/plomberie.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 3 %}
+                    <img src="{% static 'images/maconnerie.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 4 %}
+                    <img src="{% static 'images/etancheite.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 5 %}
+                    <img src="{% static 'images/menuiserie.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 6 %}
+                    <img src="{% static 'images/ciment.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 7 %}
+                    <img src="{% static 'images/piscine.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 8 %}
+                    <img src="{% static 'images/peinture.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 9 %}
+                    <img src="{% static 'images/boulonnerie.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 10 %}
+                    <img src="{% static 'images/froid.png' %}" class="d-block w-100 banner-bg">
+
+                {% elif forloop.counter == 11 %}
+                    <img src="{% static 'images/outil.png' %}" class="d-block w-100 banner-bg">
+
+                {% else %}
+                    <img src="{% static 'images/divers.png' %}" class="d-block w-100 banner-bg">
+                {% endif %}
+
+                <div class="promo-products">
+
+                    {% for product in category_products|slice:":5" %}
+
+                    <div class="promo-card">
+
+                        <a href="{% url 'product:product_detail' product.id %}">
+
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+
+                            <p>{{ product.price|intcomma }} FCFA</p>
+
+                        </a>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+            <!-- FLECHES -->
+
+            <button class="fleche gauche"
+                type="button"
+                data-bs-target="#carouselExampleAutoplaying"
+                data-bs-slide="prev">
+                ❮
+            </button>
+
+
+            <button class="fleche droite"
+                type="button"
+                data-bs-target="#carouselExampleAutoplaying"
+                data-bs-slide="next">
+                ❯
+            </button>
+
+
+        </div>
+
+        </div>
+         <br>
+
+        <!-- ===== RECHERCHE ===== -->
+        <div class="container mb-3">
+            <form class="search-bar position-relative mx-auto d-flex" autocomplete="off" onsubmit="return false;" style="max-width:600px;height:45px">
+                <input type="text" id="searchInput" placeholder="Recherchez un produit ici...">
+                <span class="search-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </span>
+            </form>
+        </div>
+
+
+     <!-- ===== VENTES FLASH ===== -->
+
+        {% if promo_products %}
+
+        <div class="flash-sale">
+
+            <div class="flash-header">
+
+                <div class="flash-left">
+                    ⚡ Ventes Flash | Chaque jour
+                </div>
+                
+                <div class="flash-timer">
+                    Termine dans :
+                    {% if promo_products %}
+                        <span id="flashTimer"
+                            data-end="{{ promo_products.0.promo_end|date:'c' }}">
+                            Chargement...
+                        </span>
+                    {% else %}
+                        <span>Aucune promotion</span>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'product:promo_products' %}" class="flash-more">
+                    Voir plus >
+                </a>
+
+            </div>
+
+            <div class="flash-products">
+
+                {% for product in promo_products %}
+
+                <div class="flash-card">
+
+                    <a href="{% url 'product:product_detail' product.id %}">
+
+                        <div class="flash-image">
+
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+
+                            {% if product.is_promo %}
+                            <span class="discount">
+                                -{{ product.discount_percent }}%
+                            </span>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="flash-name">
+                            {{ product.name }}
+                        </div>
+
+                        <div class="flash-price">
+                            {{ product.price|intcomma }} FCFA
+                        </div>
+
+                        {% if product.is_promo %}
+                        <div class="flash-old-price">
+                            {{ product.old_price|intcomma }} FCFA
+                        </div>
+                        {% endif %}
+
+                        <div class="stock-text">
+                            {{ product.stock }} article{{ product.stock|pluralize }} restant{{ product.stock|pluralize }}
+                        </div>
+
+                        <div class="stock">
+                            <div class="stock-fill"
+                                style="width:{% widthratio product.stock 100 100 %}%;">
+                            </div>
+                        </div>
+
+                    </a>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+<!-- ===== TOUS LES PRODUITS ===== -->
+
+            <div class="container mt-5">
+
+                <div class="all-products-header">
+
+                    <div class="all-products-icon">
+                        🛒
+                    </div>
+
+                    <div>
+                        <h2>Tous les produits</h2>
+                        <p>Découvrez l'ensemble de notre catalogue</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="container">
+            <div class="products-grid">
+                {% for product in products %}
+                <div class="product-card position-relative"
+                     data-name="{{ product.name|escapejs }}"
+                     data-img="{{ product.image.url|escapejs }}"
+                     data-price="{% if product.is_promo and product.old_price %}<span class='old-price text-muted text-decoration-line-through'>{{ product.old_price|intcomma }} FCFA</span> <span class='new-price fw-bold'>{{ product.price|intcomma }} FCFA</span>{% else %}{{ product.price|intcomma }} FCFA{% endif %}">
+                    {% if product.is_promo %}<span class="badge-promo">PROMO</span>{% endif %}
+                    {% if product.image %}
+                    <div class="product-image-wrapper">
+                        <a href="{% url 'product:product_detail' product.id %}">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                        </a>
+                    </div>
+                    {% endif %}
+                    <h3 class="card-title">{{ product.name }}</h3>
+                    <p class="card-price">
+                        {% if product.is_promo and product.old_price %}
+                        <span class="old-price text-muted text-decoration-line-through">{{ product.old_price|intcomma }} FCFA</span>
+                        <span class="new-price fw-bold">{{ product.price|intcomma }} FCFA</span>
+                        {% else %}
+                        {{ product.price|intcomma }} FCFA
+                        {% endif %}
+                    </p>
+                </div>
+                {% empty %}
+                <p class="text-center w-100">Aucun produit disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ===== PAGINATION ===== -->
+        <div class="d-flex justify-content-center mt-3">
+            <nav>
+                <ul class="pagination">
+                    {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}">Précédent</a></li>
+                    {% endif %}
+                    {% for num in products.paginator.page_range %}
+                        {% if products.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}">Suivant</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= CSS ================= -->
+<style>
+    /* ================= TOUS LES PRODUITS ================= */
+
+.all-products-header{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:25px;
+    padding:18px 25px;
+    background:#f9f8fa;
+    border-left:6px solid #fc4a1a;
+    border-radius:10px;
+}
+
+.all-products-icon{
+    width:60px;
+    height:60px;
+    background:#ffffff;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:28px;
+    box-shadow:0 4px 10px rgba(0,0,0,.08);
+}
+
+.all-products-header h2{
+    margin:0;
+    font-size:28px;
+    color:#222;
+    font-weight:700;
+}
+
+.all-products-header p{
+    margin:4px 0 0;
+    color:#777;
+    font-size:14px;
+}
+
+/* ================= VENTES FLASH ================= */
+.discount{
+    position:absolute;
+    top:8px;
+    right:8px;
+    background:#fff3e8;
+    color:#ff6a00;
+    font-size:14px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:4px;
+    box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+
+
+.flash-old-price{
+    font-size:14px;
+    color:#8b8b8b;
+    text-decoration:line-through;
+    margin-top:-2px;
+}
+
+.stock{
+    width:100%;
+    height:7px;
+    background:#bdbdbd;
+    border-radius:30px;
+    overflow:hidden;
+    margin-top:5px;
+}
+
+.stock-fill{
+    height:100%;
+    background:#ff8c1a;
+    border-radius:30px;
+    transition:.4s;
+}
+.flash-sale{
+    background:#c91d3c;
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:25px;
+}
+
+.flash-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 18px;
+    color:#fff;
+    font-weight:bold;
+}
+
+.flash-header h3{
+    margin:0;
+    font-size:22px;
+}
+
+.flash-products{
+    background:#fff;
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    padding:15px;
+    scrollbar-width:none;
+}
+
+.flash-products::-webkit-scrollbar{
+    display:none;
+}
+
+.flash-card{
+    width:180px;
+    min-width:180px;
+    background:#fff;
+    text-decoration:none;
+    color:#222;
+    position:relative;
+}
+
+.flash-card img{
+    width:100%;
+    height:170px;
+    object-fit:contain;
+}
+
+.flash-discount{
+    position:absolute;
+    top:8px;
+    right:8px;
+    background:#ff9800;
+    color:#fff;
+    padding:2px 6px;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.flash-name{
+    font-size:14px;
+    height:40px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.flash-price{
+    font-size:22px;
+    color:#111;
+    font-weight:bold;
+}
+
+.flash-old{
+    font-size:13px;
+    color:#888;
+    text-decoration:line-through;
+}
+.stock{
+    width:100%;
+    height:8px;
+    background:#e5e5e5;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:8px;
+}
+
+.stock-fill{
+    height:100%;
+    background:linear-gradient(90deg,#ff9800,#ff5722);
+    border-radius:20px;
+    transition:width .4s ease;
+}
+
+.stock-text{
+    font-size:12px;
+    margin-top:5px;
+}
+
+
+/* ================= MOBILE ================= */
+
+@media(max-width:768px){
+
+    .flash-card{
+        width:140px;
+        min-width:140px;
+    }
+
+    .flash-card img{
+        height:120px;
+    }
+
+    .flash-header h3{
+        font-size:18px;
+    }
+
+    .flash-price{
+        font-size:18px;
+    }
+
+}
+/* image de fond bannière */
+
+.banner-bg{
+    width:100%;
+    aspect-ratio:8px;
+    object-fit:cover;
+    object-position:center;
+    border-radius:12px;
+}
+
+/* Tablettes */
+@media (max-width:992px){
+    .banner-bg{
+        aspect-ratio:16/7;
+    }
+}
+
+/* Téléphones */
+@media (max-width:768px){
+    .banner-bg{
+        aspect-ratio:16/9;
+    }
+}
+
+/* Très petits écrans */
+@media (max-width:480px){
+    .banner-bg{
+        aspect-ratio:4/3;
+    }
+}
+
+
+/* zone des produits sur la bannière */
+.promo-products{
+
+    position:absolute;
+
+    bottom:20px;
+
+    left:20px;
+
+    right:20px;
+
+    display:flex;
+
+    gap:20px;
+
+    justify-content:center;
+
+    z-index:5;
+
+}
+
+
+
+/* produit en cercle */
+
+.promo-card{
+
+    width:150px;
+
+    height:150px;
+
+    background:white;
+
+    border-radius:50%;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    overflow:hidden;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.4);
+
+    transition:.3s;
+
+}
+
+
+
+.promo-card:hover{
+
+    transform:scale(1.1);
+
+}
+
+
+
+/* image ronde */
+
+.promo-card img{
+
+    width:80px;
+
+    height:80px;
+
+    object-fit:contain;
+
+}
+
+
+
+/* nom produit */
+
+.promo-card h6{
+
+    font-size:11px;
+
+    margin:3px;
+
+    text-align:center;
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    max-width:90px;
+
+}
+
+
+
+/* prix */
+
+.promo-card p{
+
+    margin:0;
+
+    font-size:11px;
+    text-align: center;
+
+    color:#db2209;
+
+    font-weight:bold;
+
+}
+
+
+/* ================= MOBILE FLASH PROMO ================= */
+
+@media (max-width:768px){
+
+    .promo-products{
+
+        bottom:10px;
+
+        left:5px;
+
+        right:5px;
+
+        gap:8px;
+
+        overflow:hidden;
+
+        justify-content:center;
+
+    }
+
+
+    .promo-card{
+
+        width:95px;
+
+        height:95px;
+
+        flex-shrink:0;
+
+    }
+
+
+    .promo-card img{
+
+        width:60px;
+        justify-content:center;
+
+        height:60px;
+
+    }
+
+
+    .promo-card h6{
+
+        font-size:6px;
+        justify-content:center;
+        max-width:65px;
+
+        margin:1px;
+
+    }
+
+
+    .promo-card p{
+
+        font-size:8px;
+
+    }
+
+
+    .banner-bg{
+
+        height:220px !important;
+
+    }
+
+
+    .fleche{
+
+        width:35px;
+
+        height:35px;
+
+        font-size:22px;
+
+    }
+
+
+    .gauche{
+
+        left:5px;
+
+    }
+
+
+    .droite{
+
+        right:5px;
+
+    }
+
+}
+
+/* fleches */
+
+.fleche{
+
+    position:absolute;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    width:45px;
+
+    height:45px;
+
+    border-radius:50%;
+
+    border:none;
+
+    background:black;
+
+    color:white;
+
+    font-size:28px;
+
+    z-index:20;
+
+}
+
+
+
+.gauche{
+
+    left:15px;
+
+}
+
+
+.droite{
+
+    right:15px;
+
+}
+
+
+
+
+.fleche{
+
+    position:absolute;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    width:45px;
+
+    height:45px;
+
+    border-radius:50%;
+
+    border:none;
+
+    /* background:black; */
+
+    /* color:white; */
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+
+
+    cursor:pointer;
+
+}
+
+
+.fleche:hover{
+
+    /* background:#fc4a1a; */
+
+}
+
+
+.gauche{
+
+    left:15px;
+
+}
+
+
+.droite{
+
+    right:15px;
+
+}
+
+
+:root {
+    --color-primary-start: #f7b733;
+    --color-primary-end: #fc4a1a;
+    --color-secondary-start: #ffdd59;
+    --color-secondary-end: #ffb142;
+    --color-text: #333;
+    --color-bg: #f8f9fa;
+    --color-white-start: #ffffff69;
+}
+
+.dashboard-container { display:flex; gap:12px;}
+.dashboard-sidebar {
+    width: 220px;
+    max-height: 520px;
+    overflow-y: auto;
+    border-radius: 8px;
+    background: linear-gradient(50deg, var(--color-primary-end), var(--color-primary-start), var(--color-secondary-end));
+    padding:5px;
+}
+.sidebar-title {
+    font-size: 28px;
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    margin-bottom: 10px;
+}
+.dashboard-sidebar a {
+    display: block;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--color-text);
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.4;
+    font-family: 'Poppins', sans-serif;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.dashboard-sidebar a.active { 
+    background: linear-gradient(90deg, var(--color-secondary-start), var(--color-secondary-end)); 
+    color: var(--color-text); 
+}
+.dashboard-sidebar a:hover { background: var(--color-white-start); }
+
+.mobile-category-btn {
+    display: inline-block;
+    padding: 3px 10px;
+    /* border-radius: 3px; */
+    /* background: linear-gradient(90deg, var(--color-secondary-start), var(--color-secondary-end)); */
+    border: none;
+    font-weight:600;
+    font-size:16px;
+    background-color: white;
+    cursor:pointer;
+    transition: all 0.3s ease;
+}
+.mobile-category-btn:hover { opacity:0.9; }
+
+.mobile-category-wrapper{
+    position:relative;
+}
+
+#mobileCategories {
+    display:none;
+    position:absolute;
+    top:45px;
+    left:0;
+    width:350px;
+    background:#f7eabf;
+    border-radius:14px;
+    padding:5px;
+    box-shadow:0 12px 35px rgba(0,0,0,0.2);
+    border:1px solid #f1f1f1;
+    z-index:999;
+    line-height:1.2;
+
+
+    animation:menuSlide 0.25s ease;
+}
+
+#mobileCategories.show{
+    display:block;
+}
+
+@keyframes menuSlide{
+    from{
+        opacity:0;
+        transform:translateY(-8px) scale(0.98);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0) scale(1);
+    }
+}
+
+.mobile-close-btn{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+
+    font-size:14px;
+    font-weight:600;
+
+    padding:6px 4px;
+
+    cursor:pointer;
+
+    color:#666;
+
+    margin-bottom:6px;
+
+    border-bottom:1px solid #eee;
+}
+
+.mobile-close-btn:hover { color: var(--color-primary-end); }
+.mobile-categories a {
+    display:block;
+    padding:10px 12px;
+    margin-bottom:6px;
+
+    border-radius:8px;
+
+    font-size:14px;
+
+    color: var(--color-text);
+    text-decoration:none;
+
+    font-family: 'Poppins', sans-serif;
+
+    transition: all 0.2s ease;
+}
+.mobile-categories a.active { 
+    background: linear-gradient(90deg,var(--color-secondary-start),var(--color-secondary-end)); 
+}
+.mobile-categories a:hover { background: white; }
+
+.search-bar { position: relative; width: 100%; }
+.search-bar input {
+    width: 100%;
+    padding: 10px 40px;
+    border-radius: 25px;
+    font-size: 15px;
+    border: 1px solid #ddd;
+    outline: none;
+    transition: all 0.2s ease;
+    background: #fff;
+}
+.search-bar input:focus {
+    border: 1px solid var(--color-secondary-start);
+    box-shadow: 0 0 8px rgba(255,165,0,0.4);
+}
+
+.product-image-wrapper {
+    width: 100%;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+}
+.product-image-wrapper img.product-image {
+    max-width: 80%;
+    max-height: 80%;
+    object-fit: contain;
+}
+
+.card-title {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 400; /* titres non gras */
+    color: #333;
+}
+
+.card-price {
+    font-weight: 700; /* prix en gras */
+    color: #000000c5; /* noir pour le prix */
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+/* ===== GRILLE PRODUITS ===== */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 5 produits par ligne par défaut */
+    gap: 12px;
+    justify-content: center; /* centre les produits si moins de 5 sur la ligne */
+    opacity: 0; transition: opacity 0.5s ease;
+
+}
+
+.products-grid.visible { 
+    opacity: 1; 
+}
+
+/* Tablettes */
+@media (max-width: 992px) { 
+    .products-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Smartphones classiques (portrait) */
+@media (max-width: 768px) { 
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Très petits smartphones */
+@media (max-width: 480px) { 
+    .products-grid { grid-template-columns: repeat(2, 1fr); } /* toujours 2 produits par ligne */
+}
+
+/* Ultra petits écrans */
+@media (max-width: 360px) { 
+    .products-grid { grid-template-columns: 1fr; } /* 1 produit par ligne */
+}
+
+.product-card { background: #fff; padding: 4px; border-radius: 5px; border: none; text-align: center; transition: 0.3s; }
+.product-card:hover { transform: none; }
+
+.pagination { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
+.pagination .page-item .page-link { display:block; padding:8px 14px; border-radius:8px; border:1px solid #ddd; background:#fff; color: var(--color-text); font-weight:500; font-size:14px; text-decoration:none; transition:all 0.2s ease; }
+.pagination .page-item.active .page-link { background: linear-gradient(90deg, var(--color-secondary-start), var(--color-secondary-end)); color:#333; font-weight:600; border-color:transparent; }
+.pagination .page-link:hover { background: var(--color-white-start); color: var(--color-text); transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+.pagination .page-item.disabled .page-link { opacity:0.5; pointer-events:none; }
+
+
+</style>
+
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- ================= JS ================= -->
+ 
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    /* ================= MENU MOBILE ================= */
+    const mobileBtn = document.getElementById("mobileCategoryBtn");
+    const mobileMenu = document.getElementById("mobileCategories");
+    const mobileClose = document.getElementById("mobileCloseBtn");
+
+    if(mobileBtn && mobileMenu && mobileClose){
+        mobileBtn.addEventListener("click", e => {
+            e.stopPropagation();
+            mobileMenu.classList.toggle("show");
+        });
+
+        mobileClose.addEventListener("click", e => {
+            e.stopPropagation();
+            mobileMenu.classList.remove("show");
+        });
+
+        document.addEventListener("click", e => {
+            if(mobileMenu.classList.contains("show") &&
+               !mobileMenu.contains(e.target) &&
+               e.target !== mobileBtn){
+                mobileMenu.classList.remove("show");
+            }
+        });
+
+        mobileMenu.addEventListener("click", e => e.stopPropagation());
+    }
+
+
+    /* ================= RECHERCHE PRODUIT ================= */
+
+    const searchInput = document.getElementById("searchInput");
+    const grid = document.querySelector(".products-grid");
+    grid.classList.add("visible"); // fait apparaître la grille en douceur
+    let productCards = document.querySelectorAll(".product-card");
+    let rotationInterval;
+
+    function applySearchFilter(){
+
+        const filter = searchInput.value
+                        .toLowerCase()
+                        .trim();
+
+        const words = filter.split(/\s+/);
+
+        productCards = document.querySelectorAll(".product-card");
+
+        productCards.forEach(card => {
+
+            const name = card.dataset.name
+                            .toLowerCase()
+                            .trim();
+
+            const match = words.every(word => name.includes(word));
+
+            card.style.display = match ? "" : "none";
+
+        });
+    }
+
+    {% if not selected_category %}
+    const productCardsArray = Array.from(productCards);
+    const allProductsData = [
+        {% for product in all_products %}
+        {
+            id: {{ product.id }},
+            img: "{{ product.image.url|escapejs }}",
+            title: "{{ product.name|escapejs }}",
+            price: `{% if product.is_promo and product.old_price %}<span class="old-price text-muted text-decoration-line-through">{{ product.old_price|intcomma }} FCFA</span><span class="new-price fw-bold">{{ product.price|intcomma }} FCFA</span>{% else %}{{ product.price|intcomma }} FCFA{% endif %}`
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    let currentIndex = 0;
+    const visibleCount = productCardsArray.length;
+    productCardsArray.forEach(card => card.style.transition = "opacity 0.8s ease");
+
+    function rotateProducts(){
+        productCardsArray.forEach(card => card.style.opacity = 0);
+        setTimeout(()=>{
+            productCardsArray.forEach((card, i)=>{
+                const nextIndex = (currentIndex + i) % allProductsData.length;
+                const data = allProductsData[nextIndex];
+                const imgEl = card.querySelector("img");
+                const titleEl = card.querySelector(".card-title");
+                const priceEl = card.querySelector(".card-price");
+                const linkEl = card.querySelector("a");
+                if(imgEl) imgEl.src = data.img;
+                if(titleEl) titleEl.textContent = data.title;
+                if(priceEl) priceEl.innerHTML = data.price;
+                if(linkEl) linkEl.href = `/product/${data.id}/`;
+                card.dataset.name = data.title;
+                card.style.opacity = 1;
+            });
+            grid.classList.add("visible"); // montre la grille ici
+            currentIndex = (currentIndex + visibleCount) % allProductsData.length;
+            applySearchFilter();
+        }, 500);
+    }
+
+    function startRotation(){ clearInterval(rotationInterval); rotationInterval = setInterval(rotateProducts, 5000); }
+    startRotation();
+
+    function showAllProducts(){
+        grid.innerHTML = "";
+        allProductsData.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "product-card position-relative";
+            card.dataset.name = product.title;
+            card.innerHTML = `
+                <div class="product-image-wrapper">
+                    <a href="/product/${product.id}/">
+                        <img src="${product.img}" class="product-image">
+                    </a>
+                </div>
+                <h3 class="card-title">${product.title}</h3>
+                <p class="card-price">${product.price}</p>
+            `;
+            grid.appendChild(card);
+        });
+        productCards = document.querySelectorAll(".product-card");
+    }
+    {% endif %}
+
+    if(searchInput){
+        searchInput.addEventListener("input", function(){
+            const filter = searchInput.value.trim();
+            if(filter.length > 0){
+                clearInterval(rotationInterval);
+                {% if not selected_category %} showAllProducts(); {% endif %}
+            }else{
+                location.reload();
+            }
+            applySearchFilter();
+        });
+    }
+
+});
+/* ================= COMPTE À REBOURS VENTES FLASH ================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const timer = document.getElementById("flashTimer");
+
+    if (!timer) return;
+
+    const endDate = timer.dataset.end;
+
+    if (!endDate) {
+        timer.textContent = "Aucune date";
+        return;
+    }
+
+    function updateTimer() {
+
+        const now = new Date().getTime();
+        const end = new Date(endDate).getTime();
+
+        const distance = end - now;
+
+        if (distance <= 0) {
+            timer.textContent = "Promotion terminée";
+            clearInterval(interval);
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        if (days > 0) {
+            timer.textContent =
+                `${days}j ${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        } else {
+            timer.textContent =
+                `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        }
+    }
+
+    updateTimer();
+
+    const interval = setInterval(updateTimer, 1000);
+
+});
+</script>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- AOS CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<!-- ===== À propos de nous ===== -->
+<section class="about-us py-5 bg-light" data-aos="fade-up">
+    <div class="container">
+        <h2 class="text-center mb-4">À propos de nous</h2>
+        <p class="text-center lead">
+            Bienvenue sur notre quincaillerie en ligne ! Nous proposons des produits de qualité
+            pour tous vos besoins en bricolage et construction.
+        </p>
+        <p class="text-center">
+            <strong>Notre mission :</strong> fournir le meilleur service et des produits fiables
+            à nos clients.
+        </p>
+    </div>
+</section>
+
+<!-- ===== Nos services ===== -->
+<section class="services py-5">
+    <div class="container">
+        <h2 class="text-center mb-5" data-aos="fade-up">Nos Services</h2>
+        <div class="row g-4">
+            <div class="col-md-4 text-center" data-aos="zoom-in" data-aos-delay="100">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Vente de matériels</h5>
+                        <p class="card-text">Outils, matériaux, visserie, peinture et plus encore pour vos projets.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center" data-aos="zoom-in" data-aos-delay="200">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Livraison à domicile</h5>
+                        <p class="card-text">Nous livrons vos commandes directement à votre porte, rapidement et en toute sécurité.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center" data-aos="zoom-in" data-aos-delay="300">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">Conseils personnalisés</h5>
+                        <p class="card-text">Notre équipe vous accompagne pour choisir les produits adaptés à vos projets.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== Contact ===== -->
+<section class="contact py-5 bg-light" data-aos="fade-up">
+    <div class="container">
+        <h2 class="text-center mb-4">Contactez-nous</h2>
+        <p class="text-center mb-5">Vous avez une question ? N’hésitez pas à nous contacter !</p>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <ul class="list-unstyled text-center">
+                    <li><strong>Adresse :</strong>Abidjan, Cocody palmeraie Côte d’Ivoire</li>
+                    <li><strong>Téléphone :</strong> +225 07 57 80 69 61</li>
+                    <li><strong>Email :</strong> contact@trouvetout.ci</li>
+                    <li><strong>Facebook :</strong> <a href="https://facebook.com/trouvetoutci" target="_blank">facebook.com/trouvetoutci</a></li>
+                    <li><strong>Instagram :</strong> @trouvetoutci</li>
+                    <li><strong>WhatsApp :</strong> +225 01 23 45 67 89</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- AOS JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+  AOS.init({
+    duration: 1000, // durée animation en ms
+    once: true      // animation une seule fois
+  });
+</script>
+
+<style>
+    .about-us p {
+        font-size: 1.1rem;
+        line-height: 1.7;
+    }
+
+    .services .card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .services .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    .contact ul li {
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+</style>
+
+{% endblock %}

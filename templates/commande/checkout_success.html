@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+<div class="container my-5 d-flex justify-content-center">
+    <div class="card rounded-4 p-4" style="max-width: 720px; width: 100%; background-color: #fff; box-shadow: 0 6px 25px rgba(0,0,0,0.08);">
+
+        <!-- HEADER -->
+        <div class="text-center mb-4">
+            <div style="font-size: 4rem; color: #28a745;">✔️</div>
+            <h1 class="fw-bold mt-3" style="color:#28a745;">Merci pour votre commande !</h1>
+            <p class="text-muted" style="font-size: 0.95rem;">
+                Bonjour Mme/M. <strong>{{ order.full_name }}</strong>, <br>
+                Nous avons bien reçu votre commande, nous la préparons pour livraison.
+            </p>
+        </div>
+          <!-- ✅ DATE ET HEURE AJOUTÉES -->
+                <span><strong>Date de commande :</strong> {{ order.created_at|date:"d/m/Y à H:i" }}</span>
+        <!-- INFOS CLIENT -->
+        <div class="card mb-4 p-3 shadow-sm" style="border-radius: 12px; background-color: #fef9f5;">
+            <h5 class="mb-2" style="color:#ff7a00;">Informations du client</h5>
+            <div class="d-flex flex-column gap-1">
+                <span><strong>Nom :</strong> {{ order.full_name }}</span>
+                <span><strong>Téléphone :</strong> {{ order.phone }}</span>
+                <span><strong>Email :</strong> {{ order.email }}</span>
+                <span><strong>Ville :</strong> {{ order.city }}</span>
+                <span><strong>Quartier :</strong> {{ order.district }}</span>
+                <span><strong>Paiement :</strong> {{ order.payment_type }}</span>
+
+              
+
+            </div>
+        </div>
+
+        <!-- PRODUITS -->
+        <div class="mb-4">
+            <h5 class="mb-3" style="color:#ff7a00;">Produits commandés</h5>
+            <table style="width:100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background-color:#fef9f5; color:#ff7a00;">
+                        <th style="padding:10px; text-align:left;">Produit</th>
+                        <th style="padding:10px; text-align:center;">Qté</th>
+                        <th style="padding:10px; text-align:right;">Prix</th>
+                        <th style="padding:10px; text-align:right;">Sous-total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.order_items.all %}
+                    <tr style="border-bottom:1px solid #eee;">
+                        <td style="padding:8px;">{{ item.product.name }}</td>
+                        <td style="padding:8px; text-align:center;">{{ item.quantity }}</td>
+                        <td style="padding:8px; text-align:right;">{{ item.product.price|floatformat:0 }} FCFA</td>
+                        <td style="padding:8px; text-align:right;">{{ item.subtotal|floatformat:0 }} FCFA</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TOTAL -->
+        <div class="text-end mb-4" style="font-size:1.2rem; font-weight:bold; color:#ff7a00;">
+            Total : {{ order.total_price|floatformat:0 }} FCFA
+        </div>
+        
+        <!-- BOUTON TÉLÉCHARGER PDF -->
+        <div class="text-center">
+            <a href="{% url 'commande:generate_invoice_pdf' order.id %}" 
+               class="btn btn-success fw-bold"
+               style="padding: 12px 25px; border-radius: 30px; font-size:1rem;">
+                📄 Télécharger le reçu
+            </a>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="text-center text-muted mt-4" style="font-size:0.85rem;">
+            Merci pour votre confiance !<br>
+            Votre quincaillerie TrouveTout préférée.
+        </div>
+
+    </div>
+</div>
+
+<style>
+@media (max-width: 768px) {
+    .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .dashboard-container {
+        padding: 0 8px;
+        margin: 0;
+    }
+
+    .dashboard-main {
+        padding: 0 4px;
+    }
+
+    .products-grid {
+        padding: 0 4px;
+        margin: 0;
+    }
+
+    .search-bar {
+        margin: 0;
+        padding: 0 8px;
+        max-width: none !important;
+    }
+
+    .pagination {
+        padding: 0 8px;
+    }
+}
+
+@media (max-width: 480px) {
+    .container, .dashboard-container, .products-grid {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}
+</style>
+{% endblock %}

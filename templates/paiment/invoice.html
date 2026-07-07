@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Facture #{{ order.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 14px; margin: 20px; }
+        .header { text-align: center; margin-bottom: 20px; }
+        .header img { max-width: 120px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .total { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        {% if logo_path %}
+            <img src="{{ logo_path }}" alt="Logo">
+        {% endif %}
+        <h1>Facture</h1>
+        <p>Commande #{{ order.id }}</p>
+    </div>
+
+    <p><strong>Client :</strong> {{ order.full_name }}</p>
+    <p><strong>Téléphone :</strong> {{ order.phone }}</p>
+    <p><strong>Adresse :</strong> {{ order.address }}, {{ order.city }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Quantité</th>
+                <th>Prix unitaire</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.product.price }} F</td>
+                <td>{{ item.total_price }} F</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="3" class="total">Frais de livraison</td>
+                <td>{{ order.delivery_fee }} F</td>
+            </tr>
+            <tr>
+                <td colspan="3" class="total">Total à payer</td>
+                <td>{{ order.get_total_with_delivery }} F</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="footer" style="text-align:center; margin-top:20px;">
+        <p>Merci pour votre confiance !</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<div class="mb-3">
+    <select name="{{ widget.name }}" {% include "django/forms/widgets/attrs.html" %}
+            class="form-select rounded-3 shadow-sm">
+        {% for group, options, index in widget.optgroups %}
+            {% for option in options %}
+                <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+                    {{ option.label }}
+                </option>
+            {% endfor %}
+        {% endfor %}
+    </select>
+</div>

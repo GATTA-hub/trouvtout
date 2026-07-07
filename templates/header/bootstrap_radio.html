@@ -1,0 +1,12 @@
+<div class="mb-3 d-flex flex-column gap-2">
+    {% for group, options, index in widget.optgroups %}
+        {% for option in options %}
+        <label class="payment-option border rounded-3 p-2 d-flex align-items-center cursor-pointer"
+               style="transition: 0.2s;">
+            <input type="radio" name="{{ widget.name }}" value="{{ option.value }}" class="form-check-input me-2"
+                {% if option.selected %}checked{% endif %}>
+            {{ option.label }}
+        </label>
+        {% endfor %}
+    {% endfor %}
+</div>

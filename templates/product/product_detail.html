@@ -1,0 +1,446 @@
+{% extends "base.html" %}  
+{% load static %}
+{% load humanize %}
+{% block content %}
+
+<div class="container">
+
+    <!-- Bouton retour -->
+    <a href="{% url 'product:product_list' %}" class="btn btn-success">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 1-.5.5H2.707l4.147 4.146a.5.5 0 0 1-.708.708l-5-5a.5.5 0 0 1 0-.708l5-5a.5.5 0 1 1 .708.708L2.707 7.5H14.5A.5.5 0 0 1 15 8z"/>
+        </svg>
+    </a>
+
+    <!-- PRODUIT -->
+    <div class="row g-4  justify-content-center">
+
+        <div class="col-lg-5 text-center">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" style="width: 200px; height: 200px;" 
+                 id="mainProductImage"
+                 class="img-fluid rounded shadow-sm product-main-image"
+                 style="cursor: zoom-in;">
+            {% endif %} <br>
+            <h4>{{ product.name }}</h4>
+            <p class="fs-5 fw-bold">{{ product.price|intcomma }} FCFA</p>
+
+              <!-- étoiles -->
+            <div class="">
+                {% with rating=product.rating %}
+                    {% for i in "12345" %}
+                        {% if rating >= forloop.counter %}
+                            <i class="bi bi-star-fill text-warning"></i>
+                        {% else %}
+                            <i class="bi bi-star text-warning"></i>
+                        {% endif %}
+                    {% endfor %}
+                {% endwith %}
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <!-- DESCRIPTION -->
+            <div class="bg-light rounded product-description text-center">
+                <h6 class="text-warning"><u>Description produit</u></h6>
+                <p><em>{{ product.description }}</em></p>
+            </div>
+        </div>
+        
+        <!-- panier -->
+        <form action="{% url 'panier:add_to_cart_ajax' %}" method="post"
+            class="add-to-cart-form d-flex gap-2" style="justify-content: center;">
+                {% csrf_token %}
+            <input type="hidden" name="product_id" value="{{ product.id }}">
+            <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:80px;">
+            <button type="submit" class="btn btn-success">Ajouter au panier</button>
+        </form>
+
+    </div>
+
+    <!-- PRODUITS SIMILAIRES -->
+    {% if related_products %}
+    <h4 class="mt-4 titre_p_similaire">Produits similaires</h4>
+
+    <div class="row g-4 similar-products">
+
+        {% for p in related_products %}
+        <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+
+            <div class="text-center shadow-sm similar-card">
+
+                {% if p.image %}
+                <img src="{{ p.image.url }}" 
+                     class="similar-card-img gallery-image"
+                     data-src="{{ p.image.url }}"
+                     style="cursor: zoom-in;">
+                {% endif %}
+
+                <div class="p-2">
+                    <h6>{{ p.name }}</h6>
+                    <p class="fw-bold">{{ p.price|intcomma }} FCFA</p>
+
+                    <div class="d-flex gap-1 justify-content-center similar-btns">
+
+                        <a href="{% url 'product:product_detail' p.id %}"
+                           class="btn btn-orange-gradient btn-sm">
+                           Détails
+                        </a>
+
+                        <form action="{% url 'panier:add_to_cart_ajax' %}" method="post"
+                              class="add-to-cart-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="product_id" value="{{ p.id }}">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                Ajouter
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="d-flex justify-content-center mt-4">
+        <nav>
+            <ul class="pagination">
+
+                {% if related_products.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ related_products.previous_page_number }}">
+                        Précédent
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for num in related_products.paginator.page_range %}
+                    {% if related_products.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if related_products.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ related_products.next_page_number }}">
+                        Suivant
+                    </a>
+                </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- ================= ZOOM ================= -->
+<div id="zoomModal" class="zoom-modal">
+
+    <div class="zoom-box">
+
+        <span class="zoom-close">&times;</span>
+
+        <div class="zoom-main">
+            <img id="zoomImage">
+        </div>
+
+        <div id="zoomGallery" class="zoom-gallery"></div>
+
+    </div>
+
+</div>
+
+<style>
+
+/* IMAGE PRINCIPALE PRODUIT */
+.product-main-image {
+    max-width: 50%;     /* ne dépasse pas le conteneur */
+    max-height: 300px;   /* limite la hauteur pour desktop */
+    object-fit: contain;  /* garde les proportions */
+    display: block;       /* nécessaire pour margin auto */
+    margin: 0 auto;       /* centre horizontalement */
+}
+.titre_p_similaire{
+    
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    border-left: #28a745 10px solid;
+    border-bottom: #28a745 2px solid;
+    margin: 20px;
+
+}
+
+/* SIMILAIRES */
+.similar-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 2px;
+    width: 180px;
+}
+
+.similar-card-img {
+    width: 90%;
+    height: 60px;
+    
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+}
+
+.p-2, h6{
+    font-size: 14px;
+}
+
+/* DESCRIPTION */
+.product-description {
+    max-height: 220px;
+    overflow-y: auto;
+    word-wrap: break-word;
+
+}
+
+/* PAGINATION */
+.pagination .page-link {
+    color: #28a745;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: white;
+}
+
+/* ZOOM */
+.zoom-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.zoom-box {
+    width: 750px;
+    max-width: 95%;
+    height: 520px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.zoom-main {
+    width: 100%;
+    height: 380px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.zoom-main img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.zoom-gallery {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 10px;
+}
+
+.zoom-gallery img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    background: #fff;
+}
+
+.zoom-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+/* ================= GRID SIMILAIRES ================= */
+@media (max-width: 992px) {
+
+    .similar-products .col-6,
+    .similar-products .col-sm-4,
+    .similar-products .col-md-3,
+    .similar-products .col-lg-2 {
+        flex: 0 0 33.333%;
+        max-width: 33.333%;
+    }
+
+    .similar-card {
+        min-height: 210px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .similar-card-img {
+        height: 80px;
+    }
+}
+
+/* ✅ PETITS ÉCRANS = 2 PAR LIGNE */
+@media (max-width: 576px) {
+
+    .similar-products .col-6,
+    .similar-products .col-sm-4,
+    .similar-products .col-md-3,
+    .similar-products .col-lg-2 {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .similar-card-img {
+        height: 70px;
+    }
+
+    .similar-card {
+        min-height: 190px;
+    }
+
+    /* Boutons côte à côte */
+    .similar-btns {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+        flex-wrap: nowrap;
+    }
+
+    .similar-btns .btn,
+    .similar-btns form button {
+        flex: 1 1 auto;
+    }
+
+    /* Formulaire principal */
+    .add-to-cart-form.d-flex {
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .add-to-cart-form.d-flex input[type="number"] {
+        flex: 0 0 80px;
+    }
+
+    .add-to-cart-form.d-flex button {
+        flex: 1 1 auto;
+    }
+}
+/* Bouton orange dégradé */
+.btn-orange-gradient {
+    background: linear-gradient(90deg, #ff9900, #ff6600);
+    color: white;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-orange-gradient:hover {
+    background: linear-gradient(90deg, #ff6600, #ff3300);
+    color: white;
+    transform: translateY(-2px);
+}
+
+</style>
+
+<script>
+
+const modal = document.getElementById("zoomModal");
+const zoomImage = document.getElementById("zoomImage");
+const zoomGallery = document.getElementById("zoomGallery");
+const closeBtn = document.querySelector(".zoom-close");
+
+function openZoom(images, index = 0) {
+
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+
+    zoomImage.src = images[index];
+    zoomGallery.innerHTML = "";
+
+    images.forEach(src => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.onclick = () => zoomImage.src = src;
+        zoomGallery.appendChild(img);
+    });
+}
+
+const mainImage = document.getElementById("mainProductImage");
+
+if (mainImage) {
+    mainImage.addEventListener("click", () => {
+
+        let images = [];
+        document.querySelectorAll(".gallery-image").forEach(img => {
+            images.push(img.dataset.src);
+        });
+
+        if (images.length === 0) {
+            images.push(mainImage.src);
+        }
+
+        openZoom(images, 0);
+    });
+}
+
+document.querySelectorAll(".gallery-image").forEach(img => {
+    img.addEventListener("click", () => {
+
+        let images = [];
+        document.querySelectorAll(".gallery-image").forEach(i => {
+            images.push(i.dataset.src);
+        });
+
+        const index = images.indexOf(img.dataset.src);
+        openZoom(images, index);
+    });
+});
+
+closeBtn.onclick = () => {
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+};
+
+modal.onclick = (e) => {
+    if (e.target === modal) {
+        modal.style.display = "none";
+        document.body.style.overflow = "auto";
+    }
+};
+
+</script>
+
+{% endblock %}

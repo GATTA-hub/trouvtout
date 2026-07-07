@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>/* ===== SUPPRESSION ESPACES LATÉRAUX TÉLÉPHONE ===== */
+@media (max-width: 768px) {
+    /* Container sans marges latérales */
+    .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Dashboard pleine largeur */
+    .dashboard-container {
+        padding: 0 8px;
+        margin: 0;
+    }
+    
+    .dashboard-main {
+        padding: 0 4px;
+    }
+    
+    /* Grille produits pleine largeur */
+    .products-grid {
+        padding: 0 4px;
+        margin: 0;
+    }
+    
+    /* Barre recherche pleine largeur */
+    .search-bar {
+        margin: 0;
+        padding: 0 8px;
+        max-width: none !important;
+    }
+    
+    /* Pagination centrée */
+    .pagination {
+        padding: 0 8px;
+    }
+}
+
+/* Très petits téléphones */
+@media (max-width: 480px) {
+    .container, .dashboard-container, .products-grid {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+    
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}</style>
+<div class="container my-5">
+
+    <!-- En-tête principal -->
+    <div class="text-center mb-5">
+        <h1 class="display-6" style="color: #000;">
+            Quincaillerie <span class="fw-bold">« TrouvTout »</span>
+        </h1>
+        <strong>Notre mission :</strong> fournir le meilleur service et des produits fiables
+            à nos clients.
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Carte Informations générales -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-0">
+                <div class="card-body">
+                    <h4 class="card-title mb-3" style="color: #28a745;">
+                        <i class="fas fa-info-circle me-2"></i>Informations générales
+                    </h4>
+                    <ul class="list-unstyled mb-0">
+                        <li><i class="fas fa-map-marker-alt me-2" style="color:#fc4a1a;"></i>Abidjan, Cocody-palmeraie Côte d’Ivoire</li>
+                        <li><i class="fas fa-phone me-2" style="color:#ffdd59;"></i> +225 07 07 38 28 07</li>
+                        <li><i class="fas fa-envelope me-2" style="color:#ffb142;"></i> trouvtout029@gamil.com</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Horaires -->
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-0" 
+                 style="background: linear-gradient(90deg, var(--color-primary-start), var(--color-primary-end)); color:#fff;">
+                <div class="card-body">
+                    <h4 class="card-title mb-3">
+                        <i class="far fa-clock me-2"></i>Horaires d’ouverture
+                    </h4>
+                    <ul class="list-unstyled mb-0">
+                        <li>Lundi – Vendredi : 07h00 – 19h00</li>
+                        <li>Samedi : 08h00 – 18h00</li>
+                        <li>Dimanche : Fermé</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Description -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h4 class="card-title mb-3" style="color: #28a745;">
+                        <i class="fas fa-building me-2"></i>Description
+                    </h4>
+                    <p>
+                        La quincaillerie <strong>TrouvTout</strong> est spécialisée dans la vente de produits pour la construction, 
+                        l’entretien domestique et bien plus encore pour vos projets.
+                    </p>
+                    <p>Nous proposons une large gamme de produits, répartis dans les catégories suivantes :</p>
+                    <ul>
+                        <li>Électricité</li>
+                        <li>Outillages</li>
+                        <li>Froid et chaud</li>
+                        <li>Boulonnerie et visserie</li>
+                        <li>Peintures et produits chimiques</li>
+                        <li>Piscine</li>
+                        <li>Ciment</li>
+                        <li>Menuiserie</li>
+                        <li>Étanchéité</li>
+                        <li>Maçonnerie</li>
+                        <li>Plomberie et sanitaire</li>
+                        <li>Divers</li>
+                    </ul>
+                    <p>
+                        Notre objectif est de <strong>fournir des produits de qualité à des prix compétitifs</strong>, 
+                        tout en assurant un <strong>service client rapide et efficace</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Services -->
+        <div class="col-12 col-md-6">
+            <div class="card shadow-sm border-0 bg-light h-100">
+                <div class="card-body">
+                    <h4 class="card-title mb-3" style="color: #28a745;">
+                        <i class="fas fa-concierge-bell me-2"></i>Services proposés
+                    </h4>
+                    <ul>
+                        <li>Vente de matériels de construction et divers</li>
+                        <li>Livraison à domicile</li>
+                        <li>Conseils personnalisés pour vos projets</li>
+                        <li>Gestion de commandes en ligne</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Réseaux sociaux -->
+        <div class="col-12 col-md-6">
+            <div class="card shadow-sm border-0 bg-light h-100">
+                <div class="card-body">
+                    <h4 class="card-title mb-3" style="color: var(--color-primary-end);">
+                        <i class="fas fa-share-alt me-2"></i>Réseaux sociaux
+                    </h4>
+                    <div class="d-flex flex-wrap gap-2">
+                        <!-- Facebook -->
+                        <a href="https://www.facebook.com/trouvetoutci" 
+                           class="btn btn-sm flex-grow-1" 
+                           style="background: #1877F2; color:#fff;">
+                            <i class="fab fa-facebook-f me-1"></i>Facebook
+                        </a>
+                        <!-- TikTok -->
+                        <a href="https://www.instagram.com/trouvetoutci" 
+                           class="btn btn-sm flex-grow-1" 
+                           style="background: #000000; color:#fff;">
+                            <i class="fab fa-tiktok me-1"></i>Tiktok
+                        </a>
+                        <!-- WhatsApp -->
+                        <a href="https://wa.me/2250123456789" 
+                           class="btn btn-sm flex-grow-1" 
+                           style="background:#25d366; color:#fff;">
+                            <i class="fab fa-whatsapp me-1"></i>WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Ajouter Font Awesome si pas déjà présent -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" 
+      integrity="sha512-p1fYV8pXbz7yF8mULdAtBv2P+uh0fD5j+MJvLUEwTVc+1k3mjE4Pv3j9RVQGkK4FmrNRfcl6r3dTU6L+UdwSxw==" 
+      crossorigin="anonymous" referrerpolicy="no-referrer" />
+{% endblock %}

@@ -1,0 +1,17 @@
+<div class="form-floating mb-4 position-relative">
+    <input 
+        type="{{ widget.type }}" 
+        name="{{ widget.name }}" 
+        value="{{ widget.value|stringformat:'s' }}"
+        {% include "django/forms/widgets/attrs.html" %}
+        class="form-control border-0 rounded-3 shadow-sm ps-5"
+        id="id_{{ widget.name }}"
+        placeholder="{{ widget.attrs.placeholder|default_if_none:widget.label }}"
+    >
+    <label for="id_{{ widget.name }}">{{ widget.label }}</label>
+
+    {% if widget.attrs.data_icon %}
+        <i class="bi {{ widget.attrs.data_icon }} position-absolute text-primary" 
+           style="top:50%; left:15px; transform:translateY(-50%); font-size:1.2rem;"></i>
+    {% endif %}
+</div>

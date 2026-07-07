@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="container my-5">
+    <h2 class="mb-4 text-primary">🛒 Mon Panier</h2>
+
+    {% if products %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Produit</th>
+                    <th>Prix Unitaire</th>
+                    <th>Quantité</th>
+                    <th>Sous-total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td class="text-start">{{ product.name }}</td>
+                    <td>{{ product.price }} FCFA</td>
+                    <td>
+                        <input type="number"
+                               min="1"
+                               value="{{ product.quantity_in_cart }}"
+                               class="form-control quantity-input"
+                               data-product-id="{{ product.id }}">
+                    </td>
+                    <td>{{ product.total_price }} FCFA</td>
+                    <td>
+                        <a href="{% url 'panier:remove_from_cart' product.id %}"
+                           class="btn btn-danger btn-sm">
+                           Supprimer
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+        <h4>Total : {{ total_price }} FCFA</h4>
+        <a href="{% url 'commande:checkout' %}" class="btn btn-success btn-lg">
+            Passer à la commande
+        </a>
+    </div>
+
+    {% else %}
+    <p class="alert alert-info">Votre panier est vide.</p>
+    <a href="{% url 'product:product_list' %}" class="btn btn-primary">
+        Voir les produits
+    </a>
+    {% endif %}
+
+</div>
+
+<style>
+/* ===== STYLES RESPONSIVE AMÉLIORÉS - AJOUT UNIQUEMENT ICI ===== */
+@media (max-width: 480px) {
+    /* Très petits écrans */
+    .container { padding: 0 8px; }
+    
+    h2 { 
+        font-size: 1.4rem; 
+        text-align: center; 
+        margin-bottom: 20px; 
+    }
+    
+    .table th, .table td { 
+        padding: 8px 4px; 
+        font-size: 13px; 
+    }
+    
+    .quantity-input { 
+        width: 55px; 
+        font-size: 14px; 
+        padding: 4px; 
+    }
+    
+    .btn-sm { 
+        padding: 6px 10px; 
+        font-size: 12px; 
+    }
+    
+    .btn-lg { 
+        width: 100%; 
+        font-size: 15px; 
+        padding: 14px; 
+    }
+    
+    .d-flex.justify-content-between { 
+        flex-direction: column; 
+        gap: 15px; 
+        text-align: center; 
+    }
+    
+    h4 { font-size: 1.2rem; }
+    
+    .alert { padding: 20px; }
+}
+
+@media (min-width: 481px) and (max-width: 768px) {
+    /* Téléphones standards */
+    .table th, .table td { padding: 10px 6px; }
+    .quantity-input { width: 60px; }
+}
+
+@media (max-width: 768px) {
+    /* Tous les mobiles */
+    .table-responsive { 
+        border-radius: 8px; 
+        overflow: hidden; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    .table thead { 
+        display: none; 
+    }
+    
+    .table tbody, .table tr, .table td { 
+        display: block; 
+        width: 100%; 
+    }
+    
+    .table tr { 
+        margin-bottom: 15px; 
+        padding: 12px; 
+        background: #f8f9fa; 
+        border-radius: 8px; 
+        border: 1px solid #dee2e6;
+    }
+    
+    .table td { 
+        text-align: left !important; 
+        padding: 8px 0; 
+        border: none; 
+        position: relative; 
+        padding-left: 50%; 
+    }
+    
+    .table td:before { 
+        content: attr(data-label); 
+        position: absolute; 
+        left: 6px; 
+        width: 45%; 
+        font-weight: 600; 
+        color: #495057; 
+        font-size: 13px;
+    }
+    
+    .table td:nth-child(1):before { content: "Produit"; }
+    .table td:nth-child(2):before { content: "Prix"; }
+    .table td:nth-child(3):before { content: "Qté"; }
+    .table td:nth-child(4):before { content: "Total"; }
+    .table td:nth-child(5):before { content: "Action"; }
+    
+    .btn-danger.btn-sm { 
+        width: 100%; 
+        margin-top: 5px; 
+    }
+}
+
+
+/* ===== MOBILE TABLEAU → CARDS ===== */
+@media (max-width: 768px) {
+    /* Transforme les lignes du tableau en "cards" */
+    table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+    }
+
+    thead tr { 
+        display: none; /* Cache les headers */
+    }
+
+    tbody tr {
+        margin-bottom: 15px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    td {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 10px;
+        font-size: 0.9rem;
+    }
+
+    td::before {
+        content: attr(data-label); /* Affiche le label avant chaque valeur */
+        font-weight: 600;
+        flex: 1;
+        color: #555;
+    }
+
+    /* Boutons pleine largeur */
+    .btn-add-cart, .btn-produits, .btn-confidence {
+        width: 100%;
+        margin-bottom: 8px;
+    }
+}
+
+/* Très petits écrans <480px */
+@media (max-width: 480px) {
+    tbody tr {
+        padding: 8px 6px;
+    }
+
+    input[type="number"], input[type="text"] {
+        height: 55px;
+        font-size: 0.9rem;
+    }
+
+    .btn-order {
+        width: 100%;
+        font-size: 1rem;
+        padding: 12px 0;
+    }
+}
+
+/* Standards : 481px → 768px */
+@media (min-width: 481px) and (max-width: 768px) {
+    td {
+        font-size: 1rem;
+        padding: 8px 12px;
+    }
+
+    input[type="number"], input[type="text"] {
+        height: 45px;
+    }
+
+    .btn-order {
+        width: auto;
+        padding: 10px 20px;
+    }
+}
+/* ===== SUPPRESSION ESPACES LATÉRAUX TÉLÉPHONE ===== */
+@media (max-width: 768px) {
+    /* Container sans marges latérales */
+    .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Dashboard pleine largeur */
+    .dashboard-container {
+        padding: 0 8px;
+        margin: 0;
+    }
+    
+    .dashboard-main {
+        padding: 0 4px;
+    }
+    
+    /* Grille produits pleine largeur */
+    .products-grid {
+        padding: 0 4px;
+        margin: 0;
+    }
+    
+    /* Barre recherche pleine largeur */
+    .search-bar {
+        margin: 0;
+        padding: 0 8px;
+        max-width: none !important;
+    }
+    
+    /* Pagination centrée */
+    .pagination {
+        padding: 0 8px;
+    }
+}
+
+/* Très petits téléphones */
+@media (max-width: 480px) {
+    .container, .dashboard-container, .products-grid {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+    
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}
+</style>
+
+<script>
+// ---------------- CSRF COOKIE ----------------
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+// ---------------- UPDATE QUANTITY AJAX ----------------
+document.querySelectorAll('.quantity-input').forEach(input => {
+    input.addEventListener('change', function () {
+
+        const productId = this.dataset.productId;
+        const quantity = this.value;
+
+        fetch("{% url 'panier:cart_update_ajax' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrftoken,
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: quantity
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        })
+        .catch(error => console.error("Erreur AJAX:", error));
+    });
+});
+</script>
+
+{% endblock %}

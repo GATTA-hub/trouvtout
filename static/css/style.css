@@ -1,0 +1,138 @@
+/* ================== BASE ================== */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    margin: 0;
+    padding: 0;
+}
+
+.page-header {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #333;
+}
+
+/* ================== GRILLE PRODUITS ================== */
+.products-container, .related-products {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px;
+    padding: 20px;
+    justify-items: center;
+}
+
+@media (max-width: 1400px) { .products-container, .related-products { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 992px) { .products-container, .related-products { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .products-container, .related-products { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .products-container, .related-products { grid-template-columns: 1fr; } }
+
+/* ================== CARTE PRODUIT ================== */
+.product-card, .product-detail-card, .related-card {
+    width: 100%;
+    max-width: 190px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    background-color: #fff;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover, .product-detail-card:hover, .related-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+}
+
+.product-card img, .product-detail-card img, .related-card img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    margin-bottom: 10px;
+}
+
+/* Texte */
+.card-title, .product-detail-card .card-title {
+    font-weight: bold;
+    font-size: 0.95rem;
+    margin-bottom: 5px;
+}
+
+.card-price {
+    color: #28a745;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.card-description {
+    font-size: 0.8rem;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+/* Boutons */
+.card-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.btn-details, .btn-add-cart {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+}
+
+.btn-details {
+    background-color: #007bff;
+}
+.btn-details:hover { background-color: #0056b3; }
+
+.btn-add-cart {
+    background-color: #28a745;
+}
+.btn-add-cart:hover { background-color: #1e7e34; }
+
+/* Badge Promo */
+.badge-promo {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: red;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Footer devis */
+.page-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 20px;
+}
+
+.btn-devis {
+    background-color: #ff9800;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.btn-devis:hover { background-color: #e68900; }
+
+@media (max-width: 480px) {
+    .page-footer { justify-content: center; }
+}

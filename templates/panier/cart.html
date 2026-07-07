@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% load static %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="cart-section p-3 bg-white shadow-sm rounded-3">
+        <div class="mb-3">
+            <h4>Panier (<span id="cart-count">{{ total_quantity }}</span>)</h4>
+        </div>
+
+        {% if items %}
+        <div class="row">
+            <div class="col-lg-8 col-12">
+                <div class="table-responsive">
+                    <table class="table align-middle" id="cart-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Produit</th>
+                                <th class="text-center">Quantité</th>
+                                <th class="text-center"></th>
+                                <th class="text-center">Supprimer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in items %}
+                        <tr data-product-id="{{ item.product.id }}">
+                            <td class="line-number text-center"></td>
+                            <td class="product-info d-flex align-items-center">
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" class="cart-img me-2">
+                                {% endif %}
+                                <div class="product-name-desc">
+                                    <div class="fw-bold">{{ item.product.name }}</div>
+                                </div>
+                            </td>
+                            <td class="text-center qty-cell">
+                                <div class="jumia-qty-group justify-content-center">
+                                    <button type="button" class="jumia-minus btn-jumia" data-product-id="{{ item.product.id }}">
+                                        <i class="bi bi-dash-lg"></i>
+                                    </button>
+                                    <input type="number" min="1" class="form-control qty-input text-center mx-1" data-product-id="{{ item.product.id }}" value="{{ item.quantity }}">
+                                    <button type="button" class="jumia-plus btn-jumia" data-product-id="{{ item.product.id }}">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <strong class="text-success line-total">{{ item.total_price|intcomma }} </strong>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-danger delete-btn" data-product-id="{{ item.product.id }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-12 mt-3 mt-lg-0">
+                <div class="cart-summary p-3 shadow-sm rounded-3 border">
+                    <h5 class="fw-bold">RÉSUMÉ</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Sous-total</span>
+                        <strong id="cart-total">{{ total|intcomma }} FCFA</strong>
+                    </div>
+                    <hr>
+                    <a href="{% url 'commande:checkout' %}" class="btn btn-warning w-100 fw-bold py-2 text-white" style="background-color: #046609; border: none;">
+                        COMMANDER
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info text-center p-5 rounded-3">
+            <h5 class="mb-3">Votre panier est vide 🛒</h5>
+            <a href="{% url 'product:product_list' %}" class="btn btn-success px-4 fw-bold">
+                Commencer vos achats
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="product-section p-3 bg-white shadow-sm rounded-3">
+        {% if recently_viewed %}
+        <div class="mt-3">
+            <h5 class="mb-3 section-title">Vus récemment</h5>
+            <div class="scroll-row">
+                {% for product in recently_viewed %}
+                <div class="mini-card">
+                    <div class="image-hover">
+                        <img src="{{ product.image.url }}">
+                        <button class="hover-add-btn add-to-cart-btn" data-product-id="{{ product.id }}">🛒 Ajouter</button>
+                    </div>
+                    <p>{{ product.name|truncatewords:3 }}</p>
+                    <strong>{{ product.price|intcomma }} FCFA</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recommended_products %}
+        <div class="mt-5">
+            <h5 class="mb-3 section-title">Produits recommandés</h5>
+            <div class="scroll-row">
+                {% for product in recommended_products %}
+                <div class="mini-card">
+                    <div class="image-hover">
+                        <img src="{{ product.image.url }}">
+                        <button class="hover-add-btn add-to-cart-btn" data-product-id="{{ product.id }}">🛒 Ajouter</button>
+                    </div>
+                    <p>{{ product.name|truncatewords:3 }}</p>
+                    <strong>{{ product.price|intcomma }} FCFA</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div id="deleteModal" class="delete-modal">
+    <div class="delete-box text-center">
+        <h6 class="text-danger fw-bold">Retirer du panier ?</h6>
+        <p>Voulez-vous vraiment retirer ce produit ?</p>
+        <div class="d-flex justify-content-center gap-2 mt-3">
+            <button id="confirmDelete" class="btn btn-danger btn-sm px-3">Oui, retirer</button>
+            <button id="cancelDelete" class="btn btn-secondary btn-sm px-3">Annuler</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles inchangés (responsive, mini-cards, boutons + / -, etc.) */
+.cart-summary { position: sticky; top: 20px; background: #fff; }
+.cart-img { width: 60px; height: 60px; object-fit: contain; }
+.product-info { gap: 10px; }
+.product-name-desc { display: flex; flex-direction: column; }
+.jumia-qty-group { display: inline-flex; align-items: center; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; background: #fff; }
+.btn-jumia { width: 32px; height: 32px; border: none; background-color: #643d0386; color: white; display: flex; justify-content: center; align-items: center; transition: 0.2s; font-size: 16px; }
+.btn-jumia:hover { background-color: #e68a00; }
+.qty-input { width: 45px !important; border: none !important; background: #fff !important; text-align: center; font-weight: bold; font-size: 16px !important; color: #333 !important; }
+.qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.scroll-row { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; }
+.mini-card { min-width: 160px; border: 1px solid #eee; padding: 8px; text-align: center; border-radius: 8px; background: #fff; }
+.mini-card img { width: 100%; height: 100px; object-fit: contain; }
+.image-hover { position: relative; overflow: hidden; }
+.hover-add-btn { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: orange; color: white; border: none; padding: 6px 10px; border-radius: 5px; font-size: 12px; opacity: 0; transition: 0.3s; cursor: pointer; }
+.image-hover:hover .hover-add-btn { opacity: 1; }
+.section-title { border-left: 4px solid orange; padding-left: 10px; }
+@media (max-width: 768px) {
+    .table thead { display: none; }
+    .table tr { display: block; border-bottom: 2px solid #f8f9fa; margin-bottom: 15px; padding-bottom: 10px; }
+    .table td { display: flex !important; align-items: center; justify-content: space-between; padding: 5px 0; }
+    .product-info { flex: 1; }
+    .delete-btn { margin-left: 5px; }
+    .qty-cell { display: flex !important; flex-direction: row; align-items: center; gap: 5px; flex: 1; }
+    .jumia-qty-group { display: flex !important; flex-direction: row; align-items: center; }
+    .qty-input { width: 50px !important; font-size: 14px !important; }
+    .cart-img { width: 60px; height: 60px; }
+    .scroll-row { flex-wrap: nowrap; overflow-x: auto; gap: 10px; padding-bottom: 10px; }
+    .mini-card { min-width: 45%; max-width: 45%; flex: 0 0 auto; }
+}
+.delete-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1050; }
+.delete-box { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 350px; }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    function getCSRFToken() {
+        return document.cookie.split(';').find(c => c.trim().startsWith("csrftoken="))?.split("=")[1] || "";
+    }
+
+    function updateCartUI(data) {
+        if(data.total_price !== undefined) {
+            document.getElementById("cart-total").innerText = data.total_price.toLocaleString() + " FCFA";
+        }
+        if(data.total_quantity !== undefined) {
+            document.getElementById("cart-count").innerText = data.total_quantity;
+            document.querySelectorAll(".cart-badge").forEach(el => el.innerText = data.total_quantity);
+        }
+        if(data.item_totals) {
+            for(const [productId, total] of Object.entries(data.item_totals)) {
+                const el = document.querySelector(`tr[data-product-id='${productId}'] .line-total`);
+                if(el) el.innerText = total.toLocaleString() + " FCFA";
+            }
+        }
+        updateLineNumbers();
+    }
+
+    function updateLineNumbers() {
+        document.querySelectorAll("#cart-table tbody tr").forEach((tr,index)=>{
+            tr.querySelector(".line-number").innerText = index+1;
+        });
+    }
+
+    function addCartRow(product) {
+        if(document.querySelector(`tr[data-product-id='${product.id}']`)) return;
+        const tbody = document.querySelector("#cart-table tbody");
+        if(!tbody) return;
+        const row = document.createElement("tr");
+        row.dataset.productId = product.id;
+        row.innerHTML = `
+            <td class="line-number text-center"></td>
+            <td class="product-info d-flex align-items-center">
+                <img src="${product.image}" class="cart-img me-2">
+                <div class="product-name-desc">
+                    <div class="fw-bold text-dark">${product.name}</div>
+                </div>
+            </td>
+            <td class="text-center qty-cell">
+                <div class="jumia-qty-group justify-content-center">
+                    <button type="button" class="jumia-minus btn-jumia" data-product-id="${product.id}"><i class="bi bi-dash-lg"></i></button>
+                    <input type="number" min="1" class="form-control qty-input text-center mx-1" data-product-id="${product.id}" value="${product.quantity}">
+                    <button type="button" class="jumia-plus btn-jumia" data-product-id="${product.id}"><i class="bi bi-plus-lg"></i></button>
+                </div>
+            </td>
+            <td class="text-center">
+                <strong class="text-success line-total">${(product.price*product.quantity).toLocaleString()} FCFA</strong>
+            </td>
+            <td class="text-center">
+                <button class="btn btn-sm btn-outline-danger delete-btn" data-product-id="${product.id}">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.prepend(row);
+        updateLineNumbers();
+    }
+
+    // QUANTITÉS
+    document.addEventListener("click", function(e) {
+        const btn = e.target.closest(".jumia-plus, .jumia-minus");
+        if (!btn) return;
+        const container = btn.closest(".jumia-qty-group");
+        const input = container.querySelector(".qty-input");
+        const productId = btn.dataset.productId;
+        let val = parseInt(input.value) || 1;
+        if(btn.classList.contains("jumia-plus")) val++;
+        else if(btn.classList.contains("jumia-minus") && val > 1) val--;
+        input.value = val;
+
+        fetch("{% url 'panier:cart_update_ajax' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+            body: JSON.stringify({ product_id: productId, quantity: val })
+        })
+        .then(res => res.json())
+        .then(data => { if(data.success) updateCartUI(data); });
+    });
+
+    // SUPPRESSION
+    let productToDelete = null;
+    const modal = document.getElementById("deleteModal");
+    document.addEventListener("click", function(e) {
+        const btn = e.target.closest(".delete-btn");
+        if(btn){
+            productToDelete = btn.dataset.productId;
+            modal.style.display = "flex";
+        }
+    });
+    document.getElementById("cancelDelete").onclick = () => modal.style.display = "none";
+    document.getElementById("confirmDelete").onclick = () => {
+        fetch("{% url 'panier:remove_from_cart' %}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+            body: JSON.stringify({ product_id: productToDelete })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                const row = document.querySelector(`tr[data-product-id='${productToDelete}']`);
+                if(row) row.remove();
+                updateCartUI(data);
+                modal.style.display = "none";
+                if(data.total_quantity === 0) location.reload();
+            }
+        });
+    };
+
+    // AJOUT DYNAMIQUE MINI-CARDS
+    document.querySelectorAll(".add-to-cart-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+            const card = this.closest(".mini-card");
+            const productId = this.dataset.productId;
+            const price = parseInt(card.querySelector("strong").innerText.replace(/\sFCFA/g,''));
+            const name = card.querySelector("p").innerText;
+            const image = card.querySelector("img").src;
+
+            // Ajouter la ligne si elle n'existe pas
+            addCartRow({id: productId, name: name, price: price, image: image, quantity: 1});
+
+            fetch("{% url 'panier:add_to_cart_ajax' %}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": getCSRFToken() },
+                body: JSON.stringify({ product_id: productId, quantity: 1 })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success){
+                    updateCartUI(data);
+                    const originalText = btn.innerText;
+                    btn.innerText = "✔ Ajouté";
+                    btn.style.background = "#28a745";
+                    setTimeout(()=>{
+                        btn.innerText = originalText;
+                        btn.style.background = "orange";
+                    }, 1500);
+                }
+            });
+        });
+    });
+
+    // Initial line numbers
+    updateLineNumbers();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4 text-primary">🚚 Livraison & Retours</h1>
+
+    <div class="card p-4 shadow-sm">
+        <h5>Livraison</h5>
+        <p>
+            Les livraisons sont effectuées sous 24 à 72 heures selon votre localisation.
+            Nous travaillons avec des partenaires fiables pour garantir un service rapide.
+        </p>
+
+        <h5 class="mt-3">Retours</h5>
+        <p>
+            Vous disposez de <strong>7 jours</strong> après réception pour retourner un produit
+            s’il ne correspond pas à vos attentes.
+        </p>
+
+        <ul>
+            <li>Produit non utilisé</li>
+            <li>Emballage d’origine</li>
+            <li>Facture obligatoire</li>
+        </ul>
+    </div>
+</div>
+<style>/* ===== SUPPRESSION ESPACES LATÉRAUX TÉLÉPHONE ===== */
+@media (max-width: 768px) {
+    /* Container sans marges latérales */
+    .container {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+    }
+    
+    /* Dashboard pleine largeur */
+    .dashboard-container {
+        padding: 0 8px;
+        margin: 0;
+    }
+    
+    .dashboard-main {
+        padding: 0 4px;
+    }
+    
+    /* Grille produits pleine largeur */
+    .products-grid {
+        padding: 0 4px;
+        margin: 0;
+    }
+    
+    /* Barre recherche pleine largeur */
+    .search-bar {
+        margin: 0;
+        padding: 0 8px;
+        max-width: none !important;
+    }
+    
+    /* Pagination centrée */
+    .pagination {
+        padding: 0 8px;
+    }
+}
+
+/* Très petits téléphones */
+@media (max-width: 480px) {
+    .container, .dashboard-container, .products-grid {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+    
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+}</style>
+{% endblock %}

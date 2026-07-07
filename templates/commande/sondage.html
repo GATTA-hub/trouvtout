@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container my-2 p-0">
+
+    <form method="post" action="{% url 'commande:sondage' %}" class="needs-validation p-4 shadow rounded-4 mx-auto questionnaire-card" novalidate>
+        {% csrf_token %}
+
+        <h4 class="mb-4 text-center fw-bold">
+            Questionnaire de satisfaction
+        </h4>
+
+        <!-- Question 1 -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{{ config.question1 }}</label>
+            <select name="q1" class="form-control" required>
+                <option value="" selected disabled>-- Choisissez une réponse --</option>
+                <option value="Très satisfait">Très satisfait</option>
+                <option value="Satisfait">Satisfait</option>
+                <option value="Peu satisfait">Peu satisfait</option>
+                <option value="Insatisfait">Insatisfait</option>
+            </select>
+            <div class="invalid-feedback">
+                Veuillez sélectionner une réponse.
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{{ config.question2 }}</label>
+            <select name="q2" class="form-control" required>
+                <option value="" selected disabled>-- Choisissez une réponse --</option>
+                <option value="Très satisfait">Très satisfait</option>
+                <option value="Satisfait">Satisfait</option>
+                <option value="Peu satisfait">Peu satisfait</option>
+                <option value="Insatisfait">Insatisfait</option>
+            </select>
+            <div class="invalid-feedback">
+                Veuillez sélectionner une réponse.
+            </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{{ config.question3 }}</label>
+            <select name="q3" class="form-control" required>
+                <option value="" selected disabled>-- Choisissez une réponse --</option>
+                <option value="Très satisfait">Très satisfait</option>
+                <option value="Satisfait">Satisfait</option>
+                <option value="Peu satisfait">Peu satisfait</option>
+                <option value="Insatisfait">Insatisfait</option>
+            </select>
+            <div class="invalid-feedback">
+                Veuillez sélectionner une réponse.
+            </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{{ config.question4 }}</label>
+            <select name="q4" class="form-control" required>
+                <option value="" selected disabled>-- Choisissez --</option>
+                <option value="Oui">Oui</option>
+                <option value="Non">Non</option>
+            </select>
+            <div class="invalid-feedback">
+                Veuillez sélectionner une réponse.
+            </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{{ config.contact_label }}</label>
+            <input
+                type="text"
+                name="contact"
+                class="form-control"
+                placeholder="{{ config.contact_placeholder }}"
+                required
+            >
+            <div class="invalid-feedback">
+                Veuillez renseigner votre contact.
+            </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="mb-3">
+            <label class="form-label fw-semibold">{{ config.suggestion_label }}</label>
+            <textarea
+                name="suggestion"
+                class="form-control"
+                rows="4"
+                placeholder="{{ config.suggestion_placeholder }}"
+                required
+            ></textarea>
+            <div class="invalid-feedback">
+                Veuillez écrire une suggestion.
+            </div>
+        </div>
+
+        <!-- BOUTON CENTRÉ ET PLUS COURT -->
+        <button type="submit" class="btn btn-success d-block mx-auto mb-3"
+                style="border-radius:8px; font-weight:600; padding:0.6rem 2rem; max-width:300px;">
+            {{ config.bouton_envoyer|default:"Envoyer" }}
+        </button>
+
+    </form>
+</div>
+
+<style>
+/* SUPPRESSION DU GRAND FOND */
+body {
+    background-color: transparent !important;
+    border: none;
+}body {
+    background-color: transparent !important;
+    border: none;
+}
+
+.container {
+    background-color: transparent !important;
+    border: none;
+    /* width: 600px; */
+}
+
+/* FORMULAIRE */
+.questionnaire-card {
+    max-width: 700px;
+    border: none;
+    background-color: #fff;
+    padding: 2rem;
+}
+
+/* INPUTS */
+.form-control {
+    height: 50px;
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+    border: 1px solid #ddd;
+}
+
+textarea.form-control {
+    height: auto;
+    min-height: 100px;
+}
+
+/* FOCUS ORANGE DEGRADE */
+.form-control:focus {
+    outline: none;
+    border: 2px solid transparent;
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0 0 1px rgba(255, 165, 0, 0.4);
+}
+</style>
+
+<script>
+(function () {
+  'use strict'
+  const forms = document.querySelectorAll('.needs-validation')
+
+  Array.from(forms).forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+
+      form.classList.add('was-validated')
+    }, false)
+  })
+})()
+</script>
+
+{% endblock %}

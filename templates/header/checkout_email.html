@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container my-5">
+    <h2 class="mb-4 text-primary">💳 Finaliser votre commande</h2>
+
+    {% if products %}
+    <div class="card shadow-sm p-4">
+        <h4 class="mb-3">Résumé de votre panier</h4>
+        <ul class="list-group mb-3">
+            {% for item in products %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                {{ item.name }} x {{ item.qty }}
+                <span class="text-success">{{ item.price|intcomma }} FCFA</span>
+            </li>
+            {% endfor %}
+            <li class="list-group-item d-flex justify-content-between align-items-center fw-bold">
+                Total
+                <span class="text-success">{{ total|intcomma }} FCFA</span>
+            </li>
+        </ul>
+
+        <h4 class="mb-3">Vos informations</h4>
+        <form method="POST" class="row g-3">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="col-md-6">
+                {{ form.full_name.label_tag }} {{ form.full_name }}
+            </div>
+            <div class="col-md-6">
+                {{ form.email.label_tag }} {{ form.email }}
+            </div>
+            <div class="col-md-6">
+                {{ form.phone.label_tag }} {{ form.phone }}
+            </div>
+            <div class="col-md-6">
+                {{ form.city.label_tag }} {{ form.city }}
+            </div>
+            <div class="col-12">
+                {{ form.address.label_tag }} {{ form.address }}
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-success btn-lg px-4">✅ Envoyer la commande</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        Votre panier est vide.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

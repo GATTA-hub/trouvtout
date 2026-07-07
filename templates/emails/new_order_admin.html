@@ -1,0 +1,106 @@
+{% load custom_filters %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Nouvelle commande reçue</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; margin: 10px; font-size: 0.9rem; }
+        h2 { color: #2c3e50; font-size: 1.3rem; margin-bottom: 10px; }
+        hr { border: 0; border-top: 1px solid #ccc; margin: 15px 0; }
+        .field-label { font-weight: bold; }
+
+        /* Tableau compact */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 300px; }
+        th, td { border: 1px solid #ddd; padding: 4px 6px; text-align: left; white-space: nowrap; }
+        th { background-color: #f4f4f4; font-weight: bold; }
+        tr:nth-child(even) { background-color: #fafafa; }
+
+        .total { font-weight: bold; text-align: left; margin-top: 5px; }
+
+        /* Mobile : mini-cartes */
+        @media (max-width: 480px) {
+            .table-container table, 
+            .table-container thead, 
+            .table-container tbody, 
+            .table-container th, 
+            .table-container td, 
+            .table-container tr { display: block; width: 100%; }
+            .table-container thead { display: none; }
+            .table-container td {
+                border: none;
+                padding: 6px 0;
+                position: relative;
+                padding-left: 50%;
+                margin-bottom: 8px;
+                background: #f9f9f9;
+                border-radius: 6px;
+            }
+            .table-container td::before {
+                position: absolute;
+                top: 50%;
+                left: 10px;
+                width: 45%;
+                padding-right: 5px;
+                white-space: nowrap;
+                transform: translateY(-50%);
+                font-weight: bold;
+                content: attr(data-label);
+            }
+            tr { margin-bottom: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <h2>🛒 Nouvelle commande reçue</h2>
+
+    <p><span class="field-label">Nom complet :</span> {{ order.full_name }}</p>
+    <p><span class="field-label">Email :</span> {{ order.email|default:"-" }}</p>
+    <p><span class="field-label">Téléphone :</span> {{ order.phone }}</p>
+    <p><span class="field-label">Autre numéro :</span> {{ order.autre_numero|default:"-" }}</p>
+    <p><span class="field-label">Quartier :</span> {{ order.district }}</p>
+    <p><span class="field-label">Ville / Commune :</span> {{ order.city }}</p>
+
+    <hr>
+
+    <h3>Produits commandés</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th>Qté</th>
+                    <th>Prix</th>
+                    <th>Sous-total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pid, item in products.items %}
+                <tr>
+                    <td data-label="Produit">{{ item.product.name }}</td>
+                    <td data-label="Qté">{{ item.quantity }}</td>
+                    <td data-label="Prix">{{ item.product.price|floatformat:0 }} FCFA</td>
+                    <td data-label="Sous-total">{{ item.subtotal|floatformat:0 }} FCFA</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="total">Total : {{ order.total_price|floatformat:0 }} FCFA</p>
+
+    <p><span class="field-label">Type de paiement :</span> {{ order.payment_type|default:"-" }}</p>
+    {% if order.payment_type == "paiement_immediat" %}
+        <p><span class="field-label">Méthode de paiement :</span> {{ order.payment_method|default:"-" }}</p>
+    {% endif %}
+
+    <hr>
+    <p>Cordialement,<br>L’équipe Trouvetout</p>
+</body>
+</html>
